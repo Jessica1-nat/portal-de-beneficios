@@ -1,23 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PortalProvider, usePortal } from "@/lib/portal-store";
+import { Login } from "@/components/portal/Login";
+import { TopBar } from "@/components/portal/TopBar";
+import { ColaboradorView } from "@/components/portal/ColaboradorView";
+import { AdminView } from "@/components/portal/AdminView";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Beneficios Pro — Mi Portal de Beneficios" },
+      { name: "description", content: "Consultá tus beneficios, tu documentación y tus obsequios en un solo lugar." },
+      { property: "og:title", content: "Beneficios Pro — Mi Portal de Beneficios" },
+      { property: "og:description", content: "Consultá tus beneficios, tu documentación y tus obsequios en un solo lugar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Portal() {
+  const { actual } = usePortal();
+  if (!actual) return <Login />;
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      <TopBar />
+      {actual.rol === "Administrador" ? <AdminView admin={actual} /> : <ColaboradorView usuario={actual} />}
     </div>
   );
+}
+
+function Index() {
+  return <PortalProvider><Portal /></PortalProvider>;
 }

@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Mi Portal de Beneficios
+- No backend: all demo data lives in src/data/datosEjemplo.ts and changes are in-memory React state (src/lib/portal-store.tsx); reload resets the demo. Why: user's INSTRUCCIONES forbid Cloud/DB/external APIs.
+- Eligibility and benefit-status rules live only in src/lib/beneficios.ts (tests in src/test/beneficios.test.ts). Why: one place for business rules.
+- The demo date is fixed (HOY in datosEjemplo.ts); never use the real current date for rules. Why: demo must look the same every time.
+- Assistant answers with fixed rules, no AI. Why: user requirement.

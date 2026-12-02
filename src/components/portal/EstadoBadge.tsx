@@ -6,7 +6,7 @@ const estilos: Record<EstadoBeneficio, string> = {
   "Documentación pendiente": "bg-st-naranja/15 text-st-naranja",
   Aprobado: "bg-st-azul/15 text-st-azul",
   "Disponible para retirar": "bg-st-verde/15 text-st-verde",
-  Entregado: "bg-st-verde-oscuro text-white",
+  Entregado: "bg-st-verde-oscuro text-primary-foreground",
   Vencido: "bg-st-gris/25 text-foreground/60",
 };
 

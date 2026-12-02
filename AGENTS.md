@@ -34,3 +34,6 @@ use the editor.
 - Eligibility and benefit-status rules live only in src/lib/beneficios.ts (tests in src/test/beneficios.test.ts). Why: one place for business rules.
 - The demo date is fixed (HOY in datosEjemplo.ts); never use the real current date for rules. Why: demo must look the same every time.
 - Assistant answers with fixed rules, no AI. Why: user requirement.
+- Delivery chart totals use resumenEntregas in src/lib/beneficios.ts and count eligible collaborator-campaign pairs, including upcoming campaigns; why: consistent denominators across overall and site charts.
+- HR inbox shares the provider's in-memory consultations and tracks read IDs per administrator; why: messages survive simulated account switches without introducing persistence.
+- Benefit card photos use a typed campaign-to-asset map; why: every campaign has a distinct accessible image without duplicating URLs in views.

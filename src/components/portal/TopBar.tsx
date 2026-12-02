@@ -4,6 +4,7 @@ import { usePortal } from "@/lib/portal-store";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { BotonMensajeria } from "./Mensajeria";
 
 export function TopBar() {
   const { actual, logout, avisos, leidos, marcarLeidos } = usePortal();
@@ -17,12 +18,13 @@ export function TopBar() {
           <p className="truncate text-sm font-bold">{actual.nombre}</p>
           <p className="text-xs text-muted-foreground">{actual.rol}</p>
         </div>
+        {actual.rol === "Administrador" && <BotonMensajeria />}
         {actual.rol === "Colaborador" && (
           <Popover onOpenChange={(o) => { if (!o) marcarLeidos(); }}>
             <PopoverTrigger asChild>
               <Button variant="ghost" size="icon" className="relative shrink-0" aria-label={`Avisos (${sinLeer} sin leer)`}>
                 <Bell className="size-5" />
-                {sinLeer > 0 && <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-destructive text-[11px] font-bold text-white">{sinLeer}</span>}
+                {sinLeer > 0 && <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-destructive text-[11px] font-bold text-destructive-foreground">{sinLeer}</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-80 p-0">

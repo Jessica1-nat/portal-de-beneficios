@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { AlertaFueraDePlazo, EstadoBadge } from "./EstadoBadge";
 import { Asistente } from "./Asistente";
 import { cn } from "@/lib/utils";
+import { GlosarioEstados } from "./GlosarioEstados";
+import { imagenesBeneficios } from "./imagenesBeneficios";
 
 export function ColaboradorView({ usuario }: { usuario: Usuario }) {
   const { entregas } = usePortal();
@@ -29,10 +31,11 @@ export function ColaboradorView({ usuario }: { usuario: Usuario }) {
         </TabsList>
         <TabsContent value="beneficios" className="mt-5">
           <h1 className="text-2xl font-extrabold text-primary">Hola, {usuario.nombre.split(" ")[0]}</h1>
-          <p className="text-sm text-muted-foreground">Estos son tus beneficios. Tocá una tarjeta para ver el detalle.</p>
+          <p className="text-sm text-muted-foreground">Tus obsequios y beneficios del equipo.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {resultados.map((r) => <TarjetaBeneficio key={r.campania.id} r={r} onClick={() => setAbierto(r.campania.id)} />)}
           </div>
+          <GlosarioEstados />
         </TabsContent>
         <TabsContent value="docs" className="mt-5">
           <MiDocumentacion usuario={usuario} />
@@ -47,13 +50,16 @@ export function ColaboradorView({ usuario }: { usuario: Usuario }) {
 }
 
 function TarjetaBeneficio({ r, onClick }: { r: ResultadoBeneficio; onClick: () => void }) {
+  const imagen = imagenesBeneficios[r.campania.id];
   return (
-    <button onClick={onClick} className="flex flex-col gap-3 rounded-xl border bg-card p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <Button variant="ghost" onClick={onClick} className="h-auto min-w-0 flex-col items-stretch justify-start gap-0 overflow-hidden whitespace-normal rounded-xl border bg-card p-0 text-left shadow-sm transition hover:bg-card hover:shadow-md">
+      <img src={imagen.url} alt={imagen.alt} className="aspect-[5/3] w-full bg-muted object-contain" loading="lazy" />
+      <div className="flex flex-1 flex-col gap-3 p-5">
       {r.fueraDePlazo && <AlertaFueraDePlazo />}
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-lg font-bold">{r.campania.beneficio}</h2>
       </div>
-      <p className="text-sm text-muted-foreground">{r.campania.descripcion}</p>
+      <p className="text-sm font-normal text-muted-foreground">{r.campania.descripcion}</p>
       <div className="mt-auto space-y-1.5">
         <EstadoBadge estado={r.estado} />
         {r.estado === "Entregado" && r.entrega && <p className="text-xs text-muted-foreground">retirado el {fmt(r.entrega.fechaHora)}</p>}
@@ -61,7 +67,8 @@ function TarjetaBeneficio({ r, onClick }: { r: ResultadoBeneficio; onClick: () =
           <ul className="space-y-1 text-xs font-medium text-st-naranja">{r.pendientes.map((p) => <li key={p.hijo.id + p.tipo}>{p.texto}</li>)}</ul>
         )}
       </div>
-    </button>
+      </div>
+    </Button>
   );
 }
 

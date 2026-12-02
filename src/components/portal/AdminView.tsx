@@ -11,6 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { EstadoBadge } from "./EstadoBadge";
+import { MessageCircle } from "lucide-react";
+import { GraficosEntregas } from "./GraficosEntregas";
+import { Mensajeria } from "./Mensajeria";
 
 function useFilas(cid: CampaniaId) {
   const { usuarios, entregas } = usePortal();
@@ -18,19 +21,23 @@ function useFilas(cid: CampaniaId) {
 }
 
 export function AdminView({ admin }: { admin: Usuario }) {
+  const { consultas, leidos } = usePortal();
+  const sinLeer = consultas.filter((c) => !leidos.has(`consulta-${c.id}`)).length;
   const [tab, setTab] = useState("panel");
   const [campania, setCampania] = useState<CampaniaId>("navidad");
   return (
     <main className="mx-auto max-w-6xl px-4 py-6">
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="h-11 flex-wrap">
+        <TabsList className="h-auto min-h-11 w-full flex-wrap justify-start sm:w-auto">
           <TabsTrigger value="panel">Panel general</TabsTrigger>
           <TabsTrigger value="listado">Listado por campaña</TabsTrigger>
           <TabsTrigger value="revision">Revisión de documentos</TabsTrigger>
+          <TabsTrigger value="mensajes" className="gap-2"><MessageCircle className="size-4" /> Mensajería{sinLeer > 0 && <span className="rounded-full bg-destructive px-1.5 text-xs text-destructive-foreground">{sinLeer}</span>}</TabsTrigger>
         </TabsList>
         <TabsContent value="panel" className="mt-5"><Panel onListado={(c) => { setCampania(c); setTab("listado"); }} onRevision={() => setTab("revision")} /></TabsContent>
         <TabsContent value="listado" className="mt-5"><Listado campania={campania} setCampania={setCampania} admin={admin} /></TabsContent>
         <TabsContent value="revision" className="mt-5"><Revision /></TabsContent>
+        <TabsContent value="mensajes" className="mt-5"><Mensajeria /></TabsContent>
       </Tabs>
     </main>
   );
@@ -65,6 +72,7 @@ function Panel({ onListado, onRevision }: { onListado: (c: CampaniaId) => void; 
           </div>
         ))}
       </div>
+      <GraficosEntregas />
       <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader><TableRow><TableHead>Campaña en entrega</TableHead><TableHead>Con derecho</TableHead><TableHead>Entregados</TableHead><TableHead>Pendientes</TableHead><TableHead>Fuera de plazo</TableHead><TableHead>Doc. pendiente</TableHead><TableHead /></TableRow></TableHeader>

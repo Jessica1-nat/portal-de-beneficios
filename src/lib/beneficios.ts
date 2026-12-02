@@ -55,7 +55,8 @@ function papelesPendientes(hijos: Hijo[]): PapelPendiente[] {
 const papelesOk = (h: Hijo) => h.dni.estado === "aprobado" && h.partida.estado === "aprobado";
 
 export function calcularBeneficio(u: Usuario, campaniaId: CampaniaId, entregas: Entrega[], hoy = HOY): ResultadoBeneficio {
-  const campania = campanias.find((c) => c.id === campaniaId)!;
+  const campania = campanias.find((c) => c.id === campaniaId);
+  if (!campania) throw new Error("Campaña inexistente");
   const requisitos: Requisito[] = [];
   const contratoOk = u.contrato === "Indeterminado";
   requisitos.push(contratoOk ? { texto: "Contrato por tiempo indeterminado", cumple: true } : { texto: "Contrato por tiempo indeterminado", cumple: false, detalle: `Tu contrato es a ${u.contrato.toLowerCase()}` });
@@ -112,6 +113,18 @@ export function calcularBeneficio(u: Usuario, campaniaId: CampaniaId, entregas: 
 }
 
 export const calcularTodos = (u: Usuario, entregas: Entrega[]) => campanias.map((c) => calcularBeneficio(u, c.id, entregas));
+
+/** Cuenta obsequios por colaborador y campaña; excluye a quienes no tienen derecho. */
+export function resumenEntregas(usuarios: Usuario[], entregas: Entrega[], seleccion: CampaniaId | "todos") {
+  const seleccionadas = seleccion === "todos" ? campanias : campanias.filter((c) => c.id === seleccion);
+  const resultados = usuarios.filter((u) => u.rol === "Colaborador").flatMap((u) =>
+    seleccionadas.map((c) => calcularBeneficio(u, c.id, entregas))
+  ).filter((r) => r.estado !== "No elegible");
+  const total = resultados.length;
+  const entregados = resultados.filter((r) => r.estado === "Entregado").length;
+  const noEntregados = total - entregados;
+  return { total, entregados, noEntregados, porcentajeEntregados: total ? entregados / total * 100 : 0, porcentajeNoEntregados: total ? noEntregados / total * 100 : 0 };
+}
 
 /** Resumen de documentación para el listado del administrador. */
 export function resumenDocs(r: ResultadoBeneficio): string[] {

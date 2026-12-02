@@ -3,7 +3,7 @@ import { HOY, entregas as entregasIniciales, usuarios as usuariosIniciales, type
 import { calcularTodos, fmt, nombrePapel } from "@/lib/beneficios";
 
 export interface Aviso { id: string; texto: string; tipo: "disponible" | "fuera" | "faltante" | "rechazado" | "revision" }
-export interface Consulta { id: string; usuarioId: string; titulo: string; detalle: string }
+export interface Consulta { id: string; usuarioId: string; titulo: string; detalle: string; fecha: string }
 
 interface Store {
   usuarios: Usuario[];
@@ -20,6 +20,7 @@ interface Store {
   marcarLeidos: () => void;
   consultas: Consulta[];
   enviarConsulta: (titulo: string, detalle: string) => void;
+  leerConsulta: (id: string) => void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -82,7 +83,14 @@ export function PortalProvider({ children }: { children: ReactNode }) {
       setEntregas((e) => (e.some((x) => x.colaboradorId === uid && x.campaniaId === cid) ? e : [...e, { colaboradorId: uid, campaniaId: cid, fechaHora: `${HOY}T${hora}`, registradoPor: por }]));
     },
     marcarLeidos: () => { if (actualId) setLeidos((l) => ({ ...l, [actualId]: Array.from(new Set([...(l[actualId] ?? []), ...avisos.map((a) => a.id)])) })); },
-    enviarConsulta: (titulo, detalle) => { if (actualId) setConsultas((c) => [...c, { id: nuevoId("q"), usuarioId: actualId, titulo, detalle }]); },
+    enviarConsulta: (titulo, detalle) => {
+      if (actual?.rol !== "Colaborador" || !titulo.trim() || !detalle.trim()) return;
+      setConsultas((c) => [...c, { id: nuevoId("q"), usuarioId: actual.id, titulo: titulo.trim(), detalle: detalle.trim(), fecha: HOY }]);
+    },
+    leerConsulta: (id) => {
+      if (actual?.rol !== "Administrador" || !consultas.some((c) => c.id === id)) return;
+      setLeidos((l) => ({ ...l, [actual.id]: Array.from(new Set([...(l[actual.id] ?? []), `consulta-${id}`])) }));
+    },
   };
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

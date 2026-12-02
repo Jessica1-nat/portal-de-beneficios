@@ -167,3 +167,10 @@
     color: var(--color-foreground);
   }
 }
+
+.portal-charts .recharts-default-tooltip {
+  background-color: var(--popover) !important;
+  border-color: var(--border) !important;
+  color: var(--popover-foreground);
+  border-radius: var(--radius-md);
+}
